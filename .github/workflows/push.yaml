@@ -1,0 +1,149 @@
+# SignSwitch: Windows build only, unsigned.
+#
+# Changed from the upstream Feeds workflow: no code signing (that used the
+# upstream publisher's Azure account), no macOS job, no release publishing.
+# The result is a private, unsigned installer kept as a workflow artifact.
+#
+# The Zoom Client ID comes from the repository secret FEEDS_ZOOM_CLIENT_ID. It
+# must be the Client ID of your own Zoom app. Without it the build still
+# compiles (with a placeholder) so the code can be checked, but that build
+# cannot log in to Zoom.
+#
+# Zoom's Meeting SDK is proprietary and is not in this repository. The build
+# checks it out from a private repository named by the secret ZOOM_SDK_REPO
+# (owner/name, with bin/, h/ and lib/ at its root), using the token in
+# ZOOM_SDK_TOKEN. Without those secrets (for example on pull requests from
+# forks) the job stops after checkout with a notice instead of failing.
+name: Build SignSwitch (Windows)
+permissions:
+  contents: read
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    # Changes that cannot affect the installer do not need a Windows build.
+    paths-ignore:
+      - 'relay/**'
+      - 'site/**'
+      - 'store-submission/**'
+      - '**.md'
+      - '.github/workflows/security-scan.yaml'
+  pull_request:
+    paths-ignore:
+      - 'relay/**'
+      - 'site/**'
+      - 'store-submission/**'
+      - '**.md'
+      - '.github/workflows/security-scan.yaml'
+jobs:
+  build:
+    name: Build SignSwitch
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+      - name: Check for Zoom SDK access
+        id: sdk
+        shell: bash
+        env:
+          ZOOM_SDK_REPO: ${{ secrets.ZOOM_SDK_REPO }}
+          ZOOM_SDK_TOKEN: ${{ secrets.ZOOM_SDK_TOKEN }}
+        run: |
+          if [ -n "$ZOOM_SDK_REPO" ] && [ -n "$ZOOM_SDK_TOKEN" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::ZOOM_SDK_REPO and ZOOM_SDK_TOKEN are not set, so the Windows build is skipped. See zoom-sdk/README.md."
+          fi
+      - name: Checkout Zoom Meeting SDK
+        if: steps.sdk.outputs.available == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ secrets.ZOOM_SDK_REPO }}
+          token: ${{ secrets.ZOOM_SDK_TOKEN }}
+          path: zoom-sdk-checkout
+          lfs: true
+      - name: Place Zoom Meeting SDK
+        if: steps.sdk.outputs.available == 'true'
+        shell: pwsh
+        run: |
+          foreach ($d in 'bin', 'h', 'lib') {
+            if (-not (Test-Path "zoom-sdk-checkout/$d")) { throw "The Zoom SDK repository has no $d/ folder at its root." }
+            Copy-Item "zoom-sdk-checkout/$d" -Destination "zoom-sdk/" -Recurse -Force
+          }
+          Remove-Item zoom-sdk-checkout -Recurse -Force
+      - name: Download VC++ Redistributable
+        if: steps.sdk.outputs.available == 'true'
+        shell: pwsh
+        run: |
+          # Microsoft's permanent link to the latest supported x64 VC++ 14 runtime.
+          Invoke-WebRequest -Uri "https://aka.ms/vc14/vc_redist.x64.exe" -OutFile "installer/VC_redist.x64.exe"
+          $v = [version](Get-Item "installer/VC_redist.x64.exe").VersionInfo.ProductVersion
+          Write-Host "VC++ redistributable version $v"
+          # The v145 toolset needs at least 14.50 (see installer/feeds-installer.nsi).
+          if ($v -lt [version]"14.50") { throw "Downloaded VC++ redistributable $v is older than 14.50." }
+      - name: Add MSBuild to PATH
+        if: steps.sdk.outputs.available == 'true'
+        uses: microsoft/setup-msbuild@v2
+      - name: Install Qt
+        if: steps.sdk.outputs.available == 'true'
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.5.3'
+          host: 'windows'
+          target: 'desktop'
+          arch: 'win64_msvc2019_64'
+          install-deps: 'true'
+      - name: Configure and Build
+        if: steps.sdk.outputs.available == 'true'
+        shell: cmd
+        env:
+          FEEDS_ZOOM_CLIENT_ID: ${{ secrets.FEEDS_ZOOM_CLIENT_ID }}
+        run: |
+          if "%FEEDS_ZOOM_CLIENT_ID%"=="" (
+            echo ::warning::FEEDS_ZOOM_CLIENT_ID is not set. Building with a placeholder; this build cannot log in to Zoom.
+            set FEEDS_ZOOM_CLIENT_ID=PLACEHOLDER_NO_CLIENT_ID
+          )
+          cmake -B build -G "Visual Studio 18 2026" -A x64 -DFEEDS_ZOOM_CLIENT_ID="%FEEDS_ZOOM_CLIENT_ID%" -DFEEDS_BUILD_TESTS=ON
+          if errorlevel 1 exit /b 1
+          cmake --build build --config Release
+      - name: Run Tests
+        if: steps.sdk.outputs.available == 'true'
+        shell: pwsh
+        run: |
+          ctest --test-dir build --build-config Release --output-on-failure
+          if ( $LASTEXITCODE -ne 0 ) { throw "ctest failed with exit code $LASTEXITCODE" }
+      - name: Assemble Drop-in Folder
+        if: steps.sdk.outputs.available == 'true'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "dist/obs-plugins/64bit"
+          Copy-Item "build/Release/signswitch.dll" -Destination "dist/obs-plugins/64bit/"
+          Copy-Item "build/Release/signswitch.pdb" -Destination "dist/obs-plugins/64bit/"
+          New-Item -ItemType Directory -Force -Path "dist/data/obs-plugins/signswitch"
+          Copy-Item "data/*" -Destination "dist/data/obs-plugins/signswitch/" -Recurse
+          New-Item -ItemType Directory -Force -Path "dist/bin/64bit/zoom-sdk"
+          Get-ChildItem "zoom-sdk/bin" -File | Copy-Item -Destination "dist/bin/64bit/zoom-sdk/"
+          New-Item -ItemType Directory -Force -Path "dist/bin/64bit/zoom-sdk/language"
+          Copy-Item "zoom-sdk/bin/language/*" -Destination "dist/bin/64bit/zoom-sdk/language/"
+          New-Item -ItemType Directory -Force -Path "dist/bin/64bit/zoom-sdk/ringtone"
+          Copy-Item "zoom-sdk/bin/ringtone/*" -Destination "dist/bin/64bit/zoom-sdk/ringtone/"
+          Copy-Item "build/Release/SignSwitchEngine.exe" -Destination "dist/bin/64bit/zoom-sdk/"
+      - name: Install NSIS
+        if: steps.sdk.outputs.available == 'true'
+        run: choco install nsis -y
+      - name: Build Installer
+        if: steps.sdk.outputs.available == 'true'
+        shell: cmd
+        run: |
+          copy LICENSE installer\LICENSE
+          "C:\Program Files (x86)\NSIS\makensis.exe" /DROOT_DIR="%CD%" installer\feeds-installer.nsi
+          if errorlevel 1 exit /b 1
+          move installer\SignSwitch-Setup.exe SignSwitch-Setup.exe
+      - name: Upload Installer
+        if: steps.sdk.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SignSwitch-Setup
+          path: SignSwitch-Setup.exe
+          retention-days: 14

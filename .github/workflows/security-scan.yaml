@@ -1,0 +1,80 @@
+# Static security scanning of SignSwitch' own code.
+#
+# Scans the plugin, the engine and the sign-in relay. Zoom's SDK files under
+# zoom-sdk/ are Zoom's and are not scanned. Reports are kept as artifacts on
+# each run. The job reports findings; it does not fail on them, so that every
+# finding is read and judged by a person rather than silenced to get a pass.
+name: Security scan
+permissions:
+  contents: read
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * 1'
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+      - 'engine/**'
+      - 'common/**'
+      - 'relay/src/**'
+      - '.github/workflows/security-scan.yaml'
+jobs:
+  scan:
+    name: Semgrep and Cppcheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+      - name: Show what will be scanned
+        run: |
+          ls src engine common relay/src
+          echo "files: $(find src engine common relay/src -type f | wc -l)"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install scanners
+        run: |
+          python3 -m pip install --quiet semgrep
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cppcheck
+      - name: Semgrep
+        run: |
+          semgrep --version
+          semgrep scan \
+            --config p/security-audit --config p/secrets \
+            --config p/c --config p/javascript \
+            --exclude 'relay/node_modules' \
+            --metrics off \
+            --json --output semgrep.json \
+            src engine common relay/src || true
+          python3 - <<'PY'
+          import json
+          d = json.load(open('semgrep.json'))
+          results = d.get('results', [])
+          scanned = d.get('paths', {}).get('scanned', [])
+          print(f"Semgrep files scanned: {len(scanned)}")
+          if not scanned:
+              raise SystemExit("Semgrep scanned no files, so this run proves nothing")
+          print(f"Semgrep findings: {len(results)}")
+          for r in results[:200]:
+              print(f"- {r['path']}:{r['start']['line']} [{r['extra'].get('severity')}] {r['check_id']}")
+          print(f"Semgrep scan errors: {len(d.get('errors', []))}")
+          PY
+      - name: Cppcheck
+        run: |
+          cppcheck --version
+          cppcheck --enable=warning,portability --std=c++17 --language=c++ \
+            --suppress=missingIncludeSystem --inline-suppr \
+            --xml --xml-version=2 src engine common 2> cppcheck.xml || true
+          echo "Cppcheck findings: $(grep -c '<error ' cppcheck.xml || true)"
+          grep -o '<error id="[^"]*" severity="[^"]*"' cppcheck.xml | sort | uniq -c | sort -rn | head -40 || true
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-scan-reports
+          path: |
+            semgrep.json
+            cppcheck.xml
+          retention-days: 90

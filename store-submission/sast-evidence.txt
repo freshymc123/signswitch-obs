@@ -1,0 +1,31 @@
+SignSwitch: static application security testing (SAST) evidence
+
+Publisher: Navin Singh
+Repository: private GitHub repository (signswitch)
+Scan run: GitHub Actions run 47327503088, commit d23e9e8, 2026-12-04T11:41:43Z, result success
+Schedule: on every change to the plugin, engine or relay code, and weekly (Mondays)
+Scope: src/, engine/, common/ (C++), relay/src/ (JavaScript). Zoom's SDK files are not scanned.
+
+Tool 1: Semgrep (rule packs p/security-audit, p/secrets, p/c, p/javascript)
+  Files scanned: 52
+  Findings: 0
+  Scan errors: 0
+
+Tool 2: Cppcheck (--enable=warning,portability, C++17)
+  Findings: 7
+  - [portability] invalidPointerCast: Casting between unsigned char * and const float * which have an incompatible binary data representation.
+  - [error] syntaxError: failed to evaluate #if condition, undefined function-like macro invocation: QT_VERSION_CHECK( ... )
+  - [warning] dangerousTypeCast: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+  - [warning] dangerousTypeCast: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+  - [warning] dangerousTypeCast: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+  - [warning] dangerousTypeCast: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+  - [warning] dangerousTypeCast: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+  Locations: engine/engine-audio.cpp:196, engine/engine-audio.cpp:98, engine/engine-oauth.cpp:115, engine/engine-screenshare.cpp:123, engine/engine-video.cpp:212, src/feeds-iso-recorder.cpp:585, src/plugin-main.cpp:1618
+
+Assessment: no finding is a security defect. The Cppcheck items are C-style
+casts in frame-buffer code inherited from the upstream project, one pointer-cast
+portability note, and one Qt macro the tool could not evaluate. None has been
+suppressed; they are listed here as reported.
+
+Full machine-readable reports (semgrep.json, cppcheck.xml) are kept as artifacts
+of each run for 90 days and can be supplied on request.

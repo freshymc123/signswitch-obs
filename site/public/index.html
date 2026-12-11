@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignSwitch for OBS</title>
+<meta name="description" content="SignSwitch brings each Zoom meeting participant into OBS Studio as a separate video source, for sign-language meetings.">
+<link rel="icon" href="/img/icon.png">
+<style>
+  :root {
+    --bg: #16171b; --panel: #1e1f24; --line: #2f3138; --text: #eceef2;
+    --muted: #a3a8b3; --accent: #4a73f5; --accent-text: #ffffff;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #f6f7f9; --panel: #ffffff; --line: #dfe2e8; --text: #16171b; --muted: #596070; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 20px 64px; }
+  header { display: flex; align-items: center; gap: 18px; margin-bottom: 28px; }
+  header img { width: 72px; height: 72px; border-radius: 16px; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0; }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  h2 { font-size: 1.25rem; margin: 44px 0 12px; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  a { color: var(--accent); }
+  .lead { font-size: 1.15rem; }
+  .download { background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 24px; margin: 28px 0; }
+  .button { display: inline-block; background: var(--accent); color: var(--accent-text);
+    font-weight: 600; text-decoration: none; padding: 14px 26px; border-radius: 10px; }
+  .button:hover { filter: brightness(1.1); }
+  .meta { color: var(--muted); font-size: 0.9rem; margin: 14px 0 0; }
+  code { font: 0.85em ui-monospace, Consolas, monospace; word-break: break-all; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .shots img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); display: block; }
+  footer { margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="/img/icon.png" alt="" width="72" height="72">
+    <div>
+      <h1>SignSwitch for OBS</h1>
+      <p>Put the right signer on screen.</p>
+    </div>
+  </header>
+
+  <p class="lead">SignSwitch is a plugin for OBS Studio on Windows, made for sign-language meetings. It joins your Zoom meeting and gives OBS a separate video source for each participant you choose, so an operator can switch between people with keyboard shortcuts.</p>
+
+  <div class="download">
+    <a class="button" href="/download/SignSwitch-Setup-1.8.2.exe">Download SignSwitch for Windows</a>
+    <p class="meta">Version 1.8.2 &middot; 128 MB &middot; Windows 10 or 11 (64-bit) &middot; OBS Studio 32 or later</p>
+    <p class="meta">SHA-256: <code>34b758be9e75e8fd027e3a4fa875a0d32c44c7342635be1fc34fea32b6270831</code></p>
+  </div>
+
+  <h2>What it does</h2>
+  <ul>
+    <li>One OBS source per chosen participant, plus a source that follows the active speaker.</li>
+    <li>Sources follow a participant by display name and reconnect if they leave and rejoin.</li>
+    <li>Joins the Zoom meeting already running on the same PC, under the name &ldquo;OBS&rdquo;.</li>
+    <li>Set the keyboard shortcut for each OBS scene from one window.</li>
+    <li>Choose which JW Library window OBS captures.</li>
+  </ul>
+
+  <div class="shots">
+    <img src="/img/dock.png" alt="The SignSwitch Controls dock in OBS, connected to a meeting" width="1200" height="780">
+    <img src="/img/source.png" alt="Choosing a participant for a SignSwitch Participant source" width="1200" height="780">
+  </div>
+
+  <h2>Install</h2>
+  <ol>
+    <li>Close OBS and run the installer. It is not code-signed, so Windows SmartScreen shows a warning: choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+    <li>Open OBS and choose <strong>Docks, SignSwitch Controls</strong>.</li>
+    <li>Click <strong>Sign in to Zoom</strong> and choose <strong>Allow</strong> in your browser.</li>
+    <li>Start or join a meeting from the dock. If you are not the host, the host must allow the request to livestream.</li>
+    <li>Add a <strong>SignSwitch Participant</strong> source for each person you want on screen.</li>
+  </ol>
+  <p>Full instructions are in the <a href="/docs">documentation</a>.</p>
+
+  <h2>Your meeting stays on your PC</h2>
+  <p>Video and audio go from Zoom to OBS on your own computer and are not sent anywhere else by the plugin. The meeting host has to allow the request before any video is received, and Zoom shows participants that it is in use. See the <a href="/privacy">privacy policy</a>.</p>
+
+  <h2>Licence and source code</h2>
+  <p>SignSwitch is free software, licensed under the GNU General Public License, version 2. You can ask the publisher for the source code through the <a href="/support">support page</a>. Zoom&rsquo;s Meeting SDK, which is included in the installed program, belongs to Zoom and is covered by Zoom&rsquo;s own terms.</p>
+
+  <footer>
+    <p>SignSwitch is not affiliated with or supported by Zoom or the OBS Project.</p>
+    <p><a href="/support">Support</a> &middot;
+       <a href="/privacy">Privacy</a> &middot;
+       <a href="/terms">Terms</a></p>
+  </footer>
+</main>
+</body>
+</html>

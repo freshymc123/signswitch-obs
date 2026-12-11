@@ -1,0 +1,15 @@
+{
+  "display_name": "SignSwitch",
+  "id": "a433a50f-3681-4ad2-bcc2-b7cd45a73701",
+  "version": "@FEEDS_MANIFEST_VERSION@",
+  "authors": ["Navin Singh"],
+  "name": "signswitch",
+  "description": "Bring individual Zoom participants into OBS as separate sources.",
+  "long_description": "SignSwitch connects OBS to your Zoom meeting and gives you each chosen participant's video as its own OBS source, so an operator can switch between signers with scene hotkeys. Made for sign-language meetings.",
+  "urls": {
+    "website": "https://signswitch.signreachapp.cc/",
+    "support": "https://signswitch.signreachapp.cc/support"
+  },
+  "has_banner": false,
+  "has_icon": false
+}

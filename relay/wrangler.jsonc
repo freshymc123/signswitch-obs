@@ -1,0 +1,14 @@
+{
+  // Sign-in relay for SignSwitch. One job: carry Zoom's OAuth code from the
+  // browser to the plugin that is waiting for it. See src/index.js.
+  "name": "stage-sources-login",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "durable_objects": {
+    "bindings": [{ "name": "CODES", "class_name": "CodeStore" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CodeStore"] }],
+  // Request logging stays off: sign-in requests carry the one-time code in the
+  // address, and the privacy policy says no request logs are kept.
+  "observability": { "enabled": false }
+}

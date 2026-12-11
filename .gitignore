@@ -1,0 +1,54 @@
+# Exclude everything
+/*
+
+# Except for default project files
+!/.github
+!/assets
+!/build-aux
+!/cmake
+!/common
+!/data
+!/engine
+!/installer
+!/lib
+!/src
+!/relay
+!/site
+!/store-submission
+!/tests
+!.clang-format
+!.gersemirc
+!.gitignore
+!buildspec.json
+!CMakeLists.txt
+!CMakePresets.json
+!LICENSE
+!*.md
+!patch_zoom_imports.py
+
+# Zoom's Meeting SDK is proprietary and must never be committed. Put your own
+# copy in zoom-sdk/ (see zoom-sdk/README.md); only that README is tracked.
+!/zoom-sdk/
+/zoom-sdk/*
+!/zoom-sdk/README.md
+
+# Microsoft's VC++ redistributable is downloaded at build time.
+/installer/VC_redist.x64.exe
+
+# Wrangler's local cache holds your Cloudflare account id and email.
+.wrangler/
+node_modules/
+.env
+.dev.vars
+
+# Generated at configure time from cmake/common/manifest.json.in
+/data/manifest.json
+
+# Exclude lock files
+*.lock.json
+
+# Exclude macOS legacy resource forks
+.DS_Store
+
+# Exclude CMake build number cache
+/cmake/.CMakeBuildNumber

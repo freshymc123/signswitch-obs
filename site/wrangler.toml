@@ -1,0 +1,14 @@
+# SignSwitch public page and installer download.
+name = "signswitch"
+pages_build_output_dir = "public"
+compatibility_date = "2026-11-01"
+
+[[r2_buckets]]
+binding = "DOWNLOADS"
+bucket_name = "signswitch-downloads"
+
+# The sign-in relay and the support and legal pages are served by the relay
+# Worker; functions/_middleware.js hands those paths to it.
+[[services]]
+binding = "RELAY"
+service = "stage-sources-login"

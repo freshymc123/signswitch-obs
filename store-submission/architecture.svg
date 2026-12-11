@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#333"/></marker>
+  </defs>
+  <rect width="1600" height="1000" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="bold" fill="#111">SignSwitch: architecture and data flow</text>
+  <text x="40" y="84" font-size="17" fill="#444">Meeting video, audio and chat never leave the user's PC through this app. The publisher's server holds only a one-time sign-in code.</text>
+
+  <rect x="40" y="120" width="900" height="840" rx="14" fill="#f3f6fb" stroke="#5b7db1" stroke-width="2"/>
+  <text x="64" y="156" font-size="22" font-weight="bold" fill="#1d3557">User's Windows PC</text>
+
+  <rect x="80" y="190" width="380" height="250" rx="10" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+  <text x="100" y="224" font-size="20" font-weight="bold" fill="#111">OBS Studio</text>
+  <text x="100" y="254" font-size="16" fill="#333">SignSwitch plugin (C++, Qt 6)</text>
+  <text x="100" y="280" font-size="16" fill="#333">Participant video sources, dock, menus</text>
+  <text x="100" y="318" font-size="15" fill="#555">Receives video frames from the engine.</text>
+  <text x="100" y="342" font-size="15" fill="#555">Reads YouTube or Twitch public chat only</text>
+  <text x="100" y="366" font-size="15" fill="#555">if the user sets that up.</text>
+
+  <rect x="540" y="190" width="360" height="250" rx="10" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+  <text x="560" y="224" font-size="20" font-weight="bold" fill="#111">SignSwitch engine</text>
+  <text x="560" y="254" font-size="16" fill="#333">Separate process (C++)</text>
+  <text x="560" y="280" font-size="16" fill="#333">Zoom Meeting SDK for Windows</text>
+  <text x="560" y="318" font-size="15" fill="#555">Signs in with OAuth 2.0 and PKCE</text>
+  <text x="560" y="342" font-size="15" fill="#555">(public client, no client secret).</text>
+  <text x="560" y="366" font-size="15" fill="#555">Joins the meeting as the signed-in user.</text>
+
+  <line x1="540" y1="290" x2="466" y2="290" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="472" y="466" font-size="15" fill="#333" text-anchor="middle">Local named pipes (control) and</text>
+  <text x="472" y="488" font-size="15" fill="#333" text-anchor="middle">shared memory (video frames)</text>
+
+  <rect x="540" y="540" width="360" height="130" rx="10" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+  <text x="560" y="574" font-size="20" font-weight="bold" fill="#111">Windows Credential Manager</text>
+  <text x="560" y="604" font-size="15" fill="#555">OAuth access and refresh tokens,</text>
+  <text x="560" y="628" font-size="15" fill="#555">encrypted by Windows for this user.</text>
+  <line x1="720" y1="440" x2="720" y2="534" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="80" y="540" width="380" height="130" rx="10" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+  <text x="100" y="574" font-size="20" font-weight="bold" fill="#111">User's web browser</text>
+  <text x="100" y="604" font-size="15" fill="#555">Shows Zoom's sign-in and consent page.</text>
+  <text x="100" y="628" font-size="15" fill="#555">Opened by the engine for sign-in only.</text>
+
+  <rect x="80" y="730" width="820" height="200" rx="10" fill="#fffaf0" stroke="#b7791f" stroke-width="1.5"/>
+  <text x="100" y="764" font-size="18" font-weight="bold" fill="#7b341e">Data stored by the app</text>
+  <text x="100" y="794" font-size="15" fill="#333">On the PC: OAuth tokens (Credential Manager), plugin settings (OBS profile), optional local recordings.</text>
+  <text x="100" y="820" font-size="15" fill="#333">On the publisher's server: one-time authorization code, keyed by a random state, for at most 5 minutes.</text>
+  <text x="100" y="846" font-size="15" fill="#333">Nowhere: meeting video, audio, chat, participant names, passwords, access tokens, user profile.</text>
+  <text x="100" y="886" font-size="15" fill="#333">All connections use HTTPS (TLS 1.2 or later). No analytics or third-party tracking.</text>
+
+  <rect x="1020" y="120" width="540" height="430" rx="14" fill="#eef7f1" stroke="#2f855a" stroke-width="2"/>
+  <text x="1044" y="156" font-size="22" font-weight="bold" fill="#22543d">Zoom</text>
+  <rect x="1050" y="180" width="480" height="100" rx="10" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+  <text x="1070" y="214" font-size="18" font-weight="bold" fill="#111">OAuth: zoom.us/oauth</text>
+  <text x="1070" y="242" font-size="15" fill="#555">authorize, token (code + PKCE verifier), refresh</text>
+  <rect x="1050" y="300" width="480" height="100" rx="10" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+  <text x="1070" y="334" font-size="18" font-weight="bold" fill="#111">REST API: api.zoom.us</text>
+  <text x="1070" y="362" font-size="15" fill="#555">/users/me, /users/me/zak, POST /users/me/meetings</text>
+  <rect x="1050" y="420" width="480" height="100" rx="10" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+  <text x="1070" y="454" font-size="18" font-weight="bold" fill="#111">Meeting servers</text>
+  <text x="1070" y="482" font-size="15" fill="#555">Meeting SDK connection; raw video to the engine</text>
+
+  <rect x="1020" y="600" width="540" height="270" rx="14" fill="#f7f0fb" stroke="#6b46c1" stroke-width="2"/>
+  <text x="1044" y="636" font-size="22" font-weight="bold" fill="#44337a">Publisher's sign-in relay</text>
+  <text x="1044" y="666" font-size="16" fill="#333">Cloudflare Worker and Durable Object (JavaScript)</text>
+  <text x="1044" y="700" font-size="15" fill="#555">GET /loginsuccess  receives code + state from the browser</text>
+  <text x="1044" y="724" font-size="15" fill="#555">GET /authresult     returns the code once to the engine</text>
+  <text x="1044" y="758" font-size="15" fill="#555">Holds the code for at most 5 minutes; deleted on collection.</text>
+  <text x="1044" y="782" font-size="15" fill="#555">No request logs kept. No tokens or user data received.</text>
+  <text x="1044" y="816" font-size="15" fill="#555">Also serves the documentation, support, privacy and terms pages.</text>
+
+  <line x1="900" y1="230" x2="1044" y2="230" stroke="#333" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="972" y="220" font-size="14" fill="#111" text-anchor="middle">4</text>
+  <line x1="900" y1="350" x2="1044" y2="350" stroke="#333" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="972" y="340" font-size="14" fill="#111" text-anchor="middle">5</text>
+  <line x1="900" y1="420" x2="1044" y2="468" stroke="#333" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="972" y="432" font-size="14" fill="#111" text-anchor="middle">6</text>
+  <path d="M330 670 L330 692 L990 692 L990 250 L1044 250" fill="none" stroke="#333" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="340" y="688" font-size="14" fill="#111">1</text>
+  <path d="M200 670 L200 714 L1014 714" fill="none" stroke="#333" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="210" y="708" font-size="14" fill="#111">2</text>
+  <path d="M900 410 L960 410 L960 760 L1014 760" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="966" y="750" font-size="14" fill="#111">3</text>
+
+  <text x="1020" y="906" font-size="14" fill="#333">1 Browser opens Zoom's authorize page (PKCE challenge + random state).</text>
+  <text x="1020" y="926" font-size="14" fill="#333">2 Zoom redirects the browser to the relay with a one-time code.</text>
+  <text x="1020" y="946" font-size="14" fill="#333">3 Engine polls the relay and collects the code once.</text>
+  <text x="1020" y="966" font-size="14" fill="#333">4 Code + verifier exchanged for tokens.  5 Profile, ZAK, create meeting.  6 Join meeting.</text>
+</svg>

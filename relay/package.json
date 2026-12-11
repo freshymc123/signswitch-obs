@@ -1,0 +1,15 @@
+{
+  "name": "stage-sources-login",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Sign-in relay for SignSwitch: hands Zoom's OAuth code from the browser to the OBS plugin.",
+  "license": "GPL-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.166.0"
+  }
+}
