@@ -38,6 +38,7 @@ jobs:
           # 1 and 2 mean findings; anything else means the scan did not run.
           [ "$rc" -le 2 ]
           test -s out/zap-live-site.json
+          jq -r '"ZAP \(."@version"), \(."@generated")", (.site[] | "- \(."@name")", (.alerts[] | "  - \(.riskdesc): \(.name) (\(.count)): \([.instances[].uri] | unique | .[:4] | join(" "))"))' out/zap-live-site.json >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with: { name: zap-live-site, path: out/, retention-days: 90 }
   relay:
@@ -64,5 +65,6 @@ jobs:
             -r zap-relay.html -J zap-relay.json || rc=$?
           [ "$rc" -le 2 ]
           test -s out/zap-relay.json
+          jq -r '"ZAP \(."@version"), \(."@generated")", (.site[] | "- \(."@name")", (.alerts[] | "  - \(.riskdesc): \(.name) (\(.count)): \([.instances[].uri] | unique | .[:4] | join(" "))"))' out/zap-relay.json >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with: { name: zap-relay, path: out/, retention-days: 90 }
