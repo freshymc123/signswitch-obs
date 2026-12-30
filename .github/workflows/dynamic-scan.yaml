@@ -1,0 +1,70 @@
+# Dynamic security scanning (DAST) with OWASP ZAP.
+#
+# Two scans:
+#  - live-site: passive baseline scan of the public site. It reads pages and
+#    sends no attack traffic. The installer download is excluded.
+#  - relay: active scan, with attack traffic, against a copy of the sign-in
+#    relay running on the build machine. The live service is not attacked.
+#
+# The desktop plugin has no network-facing service, so it is covered by the
+# static scan instead. ZAP's own reports are kept as artifacts. The job reports
+# findings; it does not fail on them, so a person reads and judges each one.
+name: Dynamic security scan
+permissions:
+  contents: read
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 5 * * 1'
+  push:
+    paths:
+      - 'relay/src/**'
+      - 'site/**'
+      - '.github/zap/**'
+      - '.github/workflows/dynamic-scan.yaml'
+jobs:
+  live-site:
+    name: ZAP baseline, live site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scan
+        run: |
+          mkdir -p out && chmod 777 out
+          rc=0
+          docker run --rm -v "$PWD/out:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t https://signswitch.signreachapp.cc/ \
+            -r zap-live-site.html -J zap-live-site.json \
+            -z '-config globalexcludeurl.url_list.url(0).regex=.*/download/.* -config globalexcludeurl.url_list.url(0).enabled=true' || rc=$?
+          # 1 and 2 mean findings; anything else means the scan did not run.
+          [ "$rc" -le 2 ]
+          test -s out/zap-live-site.json
+          jq -r '"ZAP \(."@version"), \(."@generated")", (.site[] | "- \(."@name")", (.alerts[] | "  - \(.riskdesc): \(.name) (\(.count)): \([.instances[].uri] | unique | .[:4] | join(" "))"))' out/zap-live-site.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: zap-live-site, path: out/, retention-days: 90 }
+  relay:
+    name: ZAP active scan, local relay
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Start the relay
+        working-directory: relay
+        run: |
+          npm ci
+          (npx wrangler dev --ip 127.0.0.1 --port 8787 > ../relay.log 2>&1 &)
+          for i in $(seq 60); do curl -sf http://127.0.0.1:8787/healthz && exit 0; sleep 2; done
+          cat ../relay.log; exit 1
+      - name: Scan
+        run: |
+          mkdir -p out && chmod 777 out
+          cp .github/zap/relay-openapi.yaml out/
+          rc=0
+          docker run --rm --network host -v "$PWD/out:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+            zap-api-scan.py -t relay-openapi.yaml -f openapi \
+            -r zap-relay.html -J zap-relay.json || rc=$?
+          [ "$rc" -le 2 ]
+          test -s out/zap-relay.json
+          jq -r '"ZAP \(."@version"), \(."@generated")", (.site[] | "- \(."@name")", (.alerts[] | "  - \(.riskdesc): \(.name) (\(.count)): \([.instances[].uri] | unique | .[:4] | join(" "))"))' out/zap-relay.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: zap-relay, path: out/, retention-days: 90 }

@@ -1,0 +1,29 @@
+# The relay's request surface, so ZAP tests every endpoint and parameter.
+# Used only by .github/workflows/dynamic-scan.yaml against a local copy.
+openapi: 3.0.3
+info: { title: SignSwitch sign-in relay, version: 1.0.0 }
+servers:
+  - url: http://127.0.0.1:8787
+paths:
+  /loginsuccess:
+    get:
+      parameters:
+        - { name: code, in: query, schema: { type: string }, example: testcode12345 }
+        - { name: state, in: query, schema: { type: string }, example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA }
+        - { name: error, in: query, schema: { type: string }, example: access_denied }
+      responses: { '200': { description: Result page } }
+  /authresult:
+    get:
+      parameters:
+        - { name: state, in: query, required: true, schema: { type: string }, example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA }
+      responses: { '200': { description: One-time code }, '204': { description: Nothing waiting } }
+  /healthz:
+    get: { responses: { '200': { description: Health check } } }
+  /privacy:
+    get: { responses: { '200': { description: Page } } }
+  /terms:
+    get: { responses: { '200': { description: Page } } }
+  /support:
+    get: { responses: { '200': { description: Page } } }
+  /docs:
+    get: { responses: { '200': { description: Page } } }
